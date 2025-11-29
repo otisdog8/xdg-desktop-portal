@@ -592,6 +592,9 @@ get_pids_for_app_id (const char *app_id)
   flatpak_dir = g_build_filename (g_get_user_runtime_dir (), ".flatpak", NULL);
   dir = g_dir_open (flatpak_dir, 0, NULL);
 
+  if (!dir)
+    return g_steal_pointer (&pids);
+
   if (dir)
     {
       while ((name = g_dir_read_name (dir)) != NULL)
@@ -601,8 +604,8 @@ get_pids_for_app_id (const char *app_id)
           g_autoptr(GKeyFile) info = NULL;
           g_autofree char *instance_app_id = NULL;
 
-          /* Read .flatpak-info to get app-id */
-          info_path = g_build_filename (flatpak_dir, name, ".flatpak-info", NULL);
+          /* Read info to get app-id */
+          info_path = g_build_filename (flatpak_dir, name, "info", NULL);
           info = g_key_file_new ();
 
           if (g_key_file_load_from_file (info, info_path, G_KEY_FILE_NONE, NULL))
